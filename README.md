@@ -1,6 +1,8 @@
 # jsgrap
 
-<img src="assets/jsgrap-avatar.svg" width="160" alt="jsgrap logo">
+<p align="center">
+  <img src="assets/jsgrap-avatar.svg" width="200" alt="jsgrap logo">
+</p>
 
 A fast, concurrent, zero-dependency Python 3 tool for discovering and downloading JavaScript (`.js`, `.mjs`, `.cjs`) files from websites.
 
