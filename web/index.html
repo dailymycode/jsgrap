@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,7 +33,7 @@
     .shell { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 28px 0 64px; }
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 54px; }
     .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 750; letter-spacing: -.04em; }
-    .brand img { width: 42px; height: 42px; border-radius: 50%; }
+    .brand img { width: 54px; height: 54px; border-radius: 50%; box-shadow: 0 0 24px #65e2d533; }
     .local-tag { color: var(--mint); border: 1px solid #2c746f; border-radius: 999px; padding: 6px 11px; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
     .hero { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 40px; align-items: end; margin-bottom: 28px; }
     .eyebrow { color: var(--mint); text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 800; }
@@ -93,40 +93,40 @@
 <body>
   <main class="shell">
     <header>
-      <div class="brand"><img src="/logo.svg" alt=""><span>jsgrap</span></div>
+      <div class="brand"><img src="/logo.svg" alt="jsgrap logo"><span>jsgrap</span></div>
       <div class="local-tag">LOCAL · 127.0.0.1</div>
     </header>
 
     <section class="hero">
       <div>
         <div class="eyebrow">JavaScript asset intelligence</div>
-        <h1>Site kaynaklarını<br><span class="gradient">keşfet ve analiz et.</span></h1>
-        <p class="intro">Yetkili olduğun bir web sitesinin JavaScript dosyalarını indir, statik analiz sonuçlarını tek ekranda görüntüle.</p>
+        <h1>Discover and analyze<br><span class="gradient">site resources.</span></h1>
+        <p class="intro">Download JavaScript files from a website you are authorized to assess and review static analysis results in one place.</p>
       </div>
-      <div class="scope-note">Tarama yalnızca bu bilgisayarda çalışır. İstekler aynı site ve alt alan adlarıyla sınırlandırılır; saldırı testi veya exploit çalıştırılmaz.</div>
+      <div class="scope-note">Scans run on this computer only. Requests are limited to the target site and its subdomains; no exploit or attack testing is performed.</div>
     </section>
 
     <section class="panel form-panel">
       <div class="form-head">
         <div>
-          <h2>Yeni analiz</h2>
-          <p class="sub">Bir başlangıç URL’si gir. En fazla bir analiz aynı anda çalışır.</p>
+          <h2>New scan</h2>
+          <p class="sub">Enter a starting URL. Only one scan can run at a time.</p>
         </div>
         <span class="eyebrow">PASSIVE COLLECTION</span>
       </div>
       <form id="scan-form">
-        <label for="target">Hedef URL</label>
+        <label for="target">Target URL</label>
         <input id="target" name="url" type="url" placeholder="https://your-authorized-site.example" required autocomplete="url">
         <div class="options">
-          <label class="option"><input type="checkbox" name="deep"> JS chunk’larını keşfet</label>
-          <label class="option"><input type="checkbox" name="sourcemaps"> Source map’leri indir</label>
-          <label class="option"><input type="checkbox" name="inline"> Inline script’leri kaydet</label>
-          <label class="option"><input type="checkbox" name="comments"> Yorumları analiz et</label>
+          <label class="option"><input type="checkbox" name="deep"> Discover JS chunks</label>
+          <label class="option"><input type="checkbox" name="sourcemaps"> Download source maps</label>
+          <label class="option"><input type="checkbox" name="inline"> Save inline scripts</label>
+          <label class="option"><input type="checkbox" name="comments"> Analyze comments</label>
         </div>
-        <label class="consent"><input type="checkbox" name="authorized" required><span>Bu hedefi test etmek için yetkim var ve kapsamı kontrol ettim.</span></label>
+        <label class="consent"><input type="checkbox" name="authorized" required><span>I am authorized to assess this target and have checked its scope.</span></label>
         <div class="form-foot">
-          <button class="primary" id="start" type="submit">İndir ve analiz et <span aria-hidden="true">→</span></button>
-          <span class="fine">2 eşzamanlı istek · istekler arası 0,2 sn · aynı site kapsamı</span>
+          <button class="primary" id="start" type="submit">Download and analyze <span aria-hidden="true">→</span></button>
+          <span class="fine">2 concurrent requests · 0.2 sec delay · same-site scope</span>
         </div>
         <p id="error" class="error" role="alert"></p>
       </form>
@@ -134,14 +134,14 @@
 
     <section id="results" class="panel results" aria-live="polite">
       <div class="result-head">
-        <div><h2>Analiz sonucu</h2><p id="target-label" class="sub"></p></div>
-        <div id="status" class="status">Hazırlanıyor</div>
+        <div><h2>Scan results</h2><p id="target-label" class="sub"></p></div>
+        <div id="status" class="status">Preparing</div>
       </div>
       <div id="metrics" class="metrics"></div>
       <div id="report-grid" class="report-grid"></div>
       <div id="paths" class="paths"></div>
       <details>
-        <summary>Çalışma günlüğü</summary>
+        <summary>Run log (raw tool output)</summary>
         <pre id="logs"></pre>
       </details>
     </section>
@@ -168,7 +168,7 @@
       if (!items.length) {
         const empty = document.createElement("li");
         empty.className = "empty";
-        empty.textContent = "Bulgu yok";
+        empty.textContent = "No findings";
         list.append(empty);
       } else {
         for (const value of items) {
@@ -192,7 +192,7 @@
       results.classList.add("visible");
       document.querySelector("#target-label").textContent = job.target || "";
       const status = document.querySelector("#status");
-      status.textContent = job.status === "running" ? job.stage : job.status === "completed" ? "Tamamlandı" : job.error || "Hata";
+      status.textContent = job.status === "running" ? job.stage : job.status === "completed" ? "Completed" : job.error || "Failed";
       status.className = "status " + (job.status === "completed" ? "done" : job.status === "failed" ? "failed" : "");
       button.disabled = job.status === "running";
       activeJob = job.status === "running";
@@ -207,10 +207,10 @@
       const summary = job.report.summary || {};
       const download = job.download_summary || {};
       const metrics = [
-        [download.saved_files || 0, "Kaydedilen dosya"],
-        [summary.secrets_found || 0, "Olası secret"],
+        [download.saved_files || 0, "Files saved"],
+        [summary.secrets_found || 0, "Possible secrets"],
         [summary.unique_endpoints || 0, "Endpoint"],
-        [summary.sinks || 0, "JS / DOM sink"],
+        [summary.sinks || 0, "JS / DOM sinks"],
       ];
       for (const [value, label] of metrics) {
         const card = document.createElement("div");
@@ -223,12 +223,12 @@
         document.querySelector("#metrics").append(card);
       }
       renderList("endpoints", "Endpoints", job.report.endpoints);
-      renderList("secrets", "Olası secret’lar (maskeli)", job.report.secrets);
-      renderList("sinks", "İstemci tarafı sink’ler", job.report.sinks);
-      renderList("urls", "URL’ler", job.report.urls);
+      renderList("secrets", "Possible secrets (redacted)", job.report.secrets);
+      renderList("sinks", "Client-side sinks", job.report.sinks);
+      renderList("urls", "URLs", job.report.urls);
       const paths = job.paths || {};
       document.querySelector("#paths").textContent = paths.analysis
-        ? `Rapor: ${paths.analysis} · İndirilen dosyalar: ${paths.download}`
+        ? `Report: ${paths.analysis} · Downloaded files: ${paths.download}`
         : "";
     }
 
@@ -262,11 +262,11 @@
           })
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "İstek başarısız.");
+        if (!response.ok) throw new Error(result.error || "Request failed.");
         activeJob = true;
         results.classList.add("visible");
         document.querySelector("#target-label").textContent = data.get("url");
-        document.querySelector("#status").textContent = "Tarama başlatıldı";
+        document.querySelector("#status").textContent = "Scan started";
         refresh();
       } catch (error) {
         button.disabled = false;
