@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-jsgrab - Web sitelerindeki JavaScript dosyalarını toplu olarak keşfetme ve indirme aracı.
+jsgrap - Discover and download JavaScript files from websites.
 
 Sadece yetkili olduğunuz (kendi siteleriniz, izinli penetrasyon testi veya bug bounty
 kapsamındaki) hedeflerde kullanınız.
@@ -694,7 +694,7 @@ def load_targets(args: argparse.Namespace) -> List[str]:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="jsgrab",
+        prog="jsgrap",
         description=(
             "Bir web sitesinin JavaScript (.js/.mjs/.cjs) dosyalarını toplu olarak "
             "keşfeden ve indiren araç. Yalnızca yetkili olduğunuz hedeflerde kullanınız."
@@ -729,7 +729,7 @@ def build_parser() -> argparse.ArgumentParser:
     net_group.add_argument("--user-agent", default=DEFAULT_USER_AGENT, help="Özel User-Agent")
     net_group.add_argument("--proxy", help="HTTP/HTTPS proxy (örn: http://127.0.0.1:8080)")
     net_group.add_argument("-k", "--insecure", action="store_true", help="TLS sertifika doğrulamasını devre dışı bırak")
-    parser.add_argument("--version", action="version", version=f"jsgrab {VERSION}")
+    parser.add_argument("--version", action="version", version=f"jsgrap {VERSION}")
     return parser
 
 

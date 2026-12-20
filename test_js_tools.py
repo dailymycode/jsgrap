@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from jsanalyze import iter_source_map_sources, scan_text
-from jsgrab import decompress_body, extract_sourcemap_url, normalize_url, url_to_local_path
+from jsgrap import decompress_body, extract_sourcemap_url, normalize_url, url_to_local_path
 
 
 class JsGrabTests(unittest.TestCase):

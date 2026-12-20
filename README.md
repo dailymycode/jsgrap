@@ -1,4 +1,4 @@
-# jsgrab
+# jsgrap
 
 A fast, concurrent, zero-dependency Python 3 tool for discovering and downloading JavaScript (`.js`, `.mjs`, `.cjs`) files from websites.
 
@@ -27,37 +27,37 @@ A fast, concurrent, zero-dependency Python 3 tool for discovering and downloadin
 Basic scan:
 
 ```bash
-python3 jsgrab.py -u https://target.example
+python3 jsgrap.py -u https://target.example
 ```
 
 Deep discovery, crawling, source maps, and inline scripts:
 
 ```bash
-python3 jsgrab.py -u https://target.example --crawl --max-pages 25 --deep --sourcemaps --save-inline --dedupe -o ./output
+python3 jsgrap.py -u https://target.example --crawl --max-pages 25 --deep --sourcemaps --save-inline --dedupe -o ./output
 ```
 
 Restrict JavaScript downloads to the target domain and its subdomains:
 
 ```bash
-python3 jsgrab.py -u https://target.example --same-origin
+python3 jsgrap.py -u https://target.example --same-origin
 ```
 
 List JavaScript URLs without downloading:
 
 ```bash
-python3 jsgrab.py -u https://target.example --dry-run
+python3 jsgrap.py -u https://target.example --dry-run
 ```
 
 Read multiple targets from a file:
 
 ```bash
-python3 jsgrab.py -f targets.txt -t 15 --delay 0.1
+python3 jsgrap.py -f targets.txt -t 15 --delay 0.1
 ```
 
 Use an authorized session and a Burp proxy:
 
 ```bash
-python3 jsgrab.py -u https://target.example \
+python3 jsgrap.py -u https://target.example \
   -H "Authorization: Bearer TOKEN" \
   --cookie "session=abc123" \
   --proxy http://127.0.0.1:8080 -k
@@ -66,7 +66,7 @@ python3 jsgrab.py -u https://target.example \
 Exclude unwanted URLs, such as analytics scripts:
 
 ```bash
-python3 jsgrab.py -u https://target.example --exclude "google-analytics|googletagmanager"
+python3 jsgrap.py -u https://target.example --exclude "google-analytics|googletagmanager"
 ```
 
 Analyze downloaded scripts and source maps:
