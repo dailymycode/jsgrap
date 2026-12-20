@@ -80,6 +80,16 @@ python3 jsanalyze.py ./js_dump/target.example --include-sinks --include-comments
 python3 jsanalyze.py ./js_dump/target.example --json > report.json
 ```
 
+## Local Web Interface
+
+Start the local interface from the project directory:
+
+```bash
+python3 webapp.py
+```
+
+It opens `http://127.0.0.1:8765` in your browser. The interface runs scans on your computer, restricts JavaScript collection to the target site and its subdomains, and uses two workers with a short request delay. Optional controls enable deep chunk discovery, source map downloads, inline script saving, and comment analysis. Scan output is stored under `web_runs/`, which is ignored by Git.
+
 ## Output
 
 ```text

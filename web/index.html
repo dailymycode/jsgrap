@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jsgrap · Local Web UI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d17;
+      --panel: #111827;
+      --panel-2: #151f31;
+      --line: #25334b;
+      --text: #eef4ff;
+      --muted: #91a1bb;
+      --mint: #65e2d5;
+      --blue: #70a9ff;
+      --green: #67d8a2;
+      --amber: #ffcb74;
+      --red: #ff858b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 90% -10%, #1b3555 0%, transparent 65%),
+        radial-gradient(700px 420px at -5% 25%, #102d38 0%, transparent 60%),
+        var(--bg);
+      font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .shell { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 28px 0 64px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 54px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 750; letter-spacing: -.04em; }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; }
+    .local-tag { color: var(--mint); border: 1px solid #2c746f; border-radius: 999px; padding: 6px 11px; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 40px; align-items: end; margin-bottom: 28px; }
+    .eyebrow { color: var(--mint); text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 800; }
+    h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.03; letter-spacing: -.055em; margin: 12px 0 16px; }
+    .gradient { color: var(--mint); background: linear-gradient(90deg, var(--mint), var(--blue)); background-clip: text; -webkit-text-fill-color: transparent; }
+    .intro { max-width: 660px; color: var(--muted); font-size: 16px; margin: 0; }
+    .scope-note { color: #b6c4d9; font-size: 12px; border-left: 2px solid var(--mint); padding: 2px 0 2px 13px; }
+    .panel { background: linear-gradient(145deg, rgba(20,30,47,.96), rgba(13,20,33,.96)); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 80px #0005; }
+    .form-panel { padding: 24px; }
+    .form-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+    h2 { font-size: 17px; margin: 0; letter-spacing: -.02em; }
+    .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    label { display: block; font-size: 12px; font-weight: 700; color: #c6d2e5; margin-bottom: 8px; }
+    input[type="url"] { width: 100%; padding: 14px 15px; border-radius: 11px; border: 1px solid #33435f; background: #0b1220; color: var(--text); font: inherit; outline: none; }
+    input[type="url"]:focus { border-color: var(--mint); box-shadow: 0 0 0 3px #65e2d51c; }
+    .options { display: flex; flex-wrap: wrap; gap: 10px; margin: 17px 0; }
+    .option { display: flex; align-items: center; gap: 8px; padding: 8px 11px; color: #b8c5d8; background: #0c1422; border: 1px solid #283751; border-radius: 9px; font-size: 12px; cursor: pointer; }
+    .option input { accent-color: var(--mint); }
+    .consent { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0; color: var(--muted); font-size: 12px; }
+    .consent input { accent-color: var(--mint); margin-top: 3px; }
+    button { font: inherit; cursor: pointer; }
+    .primary { border: 0; border-radius: 10px; padding: 12px 18px; color: #06121b; font-weight: 800; background: linear-gradient(100deg, var(--mint), #8bdcff); transition: transform .15s, opacity .15s; }
+    .primary:hover { transform: translateY(-1px); }
+    .primary:disabled { opacity: .5; cursor: wait; transform: none; }
+    .form-foot { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-top: 20px; }
+    .fine { color: #7788a3; font-size: 11px; }
+    .error { color: var(--red); font-size: 13px; margin: 12px 0 0; min-height: 20px; }
+    .results { margin-top: 22px; display: none; }
+    .results.visible { display: block; }
+    .result-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px; border-bottom: 1px solid var(--line); gap: 15px; }
+    .status { color: var(--amber); font-size: 12px; font-weight: 700; }
+    .status.done { color: var(--green); }
+    .status.failed { color: var(--red); }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 18px 24px; }
+    .metric { background: #0b1321; border: 1px solid #202f48; border-radius: 12px; padding: 14px; }
+    .metric strong { display: block; font-size: 24px; letter-spacing: -.04em; }
+    .metric span { color: var(--muted); font-size: 11px; }
+    .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; border-top: 1px solid var(--line); }
+    .report-section { padding: 18px 24px; min-width: 0; }
+    .report-section h3 { margin: 0 0 10px; font-size: 13px; }
+    .report-section ul { padding: 0; margin: 0; list-style: none; }
+    .report-section li { padding: 7px 0; color: #b6c5dc; border-top: 1px solid #1e2a3e; font-size: 12px; overflow-wrap: anywhere; }
+    .empty { color: #74839b !important; }
+    details { border-top: 1px solid var(--line); padding: 14px 24px; }
+    summary { color: var(--muted); cursor: pointer; font-size: 12px; }
+    pre { max-height: 250px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #9eb0ca; font-size: 11px; }
+    .paths { padding: 0 24px 20px; color: #7f92ae; font-size: 11px; overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 18px; }
+      header { margin-bottom: 34px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .report-grid { grid-template-columns: 1fr; }
+      .form-foot { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><img src="/logo.svg" alt=""><span>jsgrap</span></div>
+      <div class="local-tag">LOCAL · 127.0.0.1</div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">JavaScript asset intelligence</div>
+        <h1>Site kaynaklarını<br><span class="gradient">keşfet ve analiz et.</span></h1>
+        <p class="intro">Yetkili olduğun bir web sitesinin JavaScript dosyalarını indir, statik analiz sonuçlarını tek ekranda görüntüle.</p>
+      </div>
+      <div class="scope-note">Tarama yalnızca bu bilgisayarda çalışır. İstekler aynı site ve alt alan adlarıyla sınırlandırılır; saldırı testi veya exploit çalıştırılmaz.</div>
+    </section>
+
+    <section class="panel form-panel">
+      <div class="form-head">
+        <div>
+          <h2>Yeni analiz</h2>
+          <p class="sub">Bir başlangıç URL’si gir. En fazla bir analiz aynı anda çalışır.</p>
+        </div>
+        <span class="eyebrow">PASSIVE COLLECTION</span>
+      </div>
+      <form id="scan-form">
+        <label for="target">Hedef URL</label>
+        <input id="target" name="url" type="url" placeholder="https://your-authorized-site.example" required autocomplete="url">
+        <div class="options">
+          <label class="option"><input type="checkbox" name="deep"> JS chunk’larını keşfet</label>
+          <label class="option"><input type="checkbox" name="sourcemaps"> Source map’leri indir</label>
+          <label class="option"><input type="checkbox" name="inline"> Inline script’leri kaydet</label>
+          <label class="option"><input type="checkbox" name="comments"> Yorumları analiz et</label>
+        </div>
+        <label class="consent"><input type="checkbox" name="authorized" required><span>Bu hedefi test etmek için yetkim var ve kapsamı kontrol ettim.</span></label>
+        <div class="form-foot">
+          <button class="primary" id="start" type="submit">İndir ve analiz et <span aria-hidden="true">→</span></button>
+          <span class="fine">2 eşzamanlı istek · istekler arası 0,2 sn · aynı site kapsamı</span>
+        </div>
+        <p id="error" class="error" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="results" class="panel results" aria-live="polite">
+      <div class="result-head">
+        <div><h2>Analiz sonucu</h2><p id="target-label" class="sub"></p></div>
+        <div id="status" class="status">Hazırlanıyor</div>
+      </div>
+      <div id="metrics" class="metrics"></div>
+      <div id="report-grid" class="report-grid"></div>
+      <div id="paths" class="paths"></div>
+      <details>
+        <summary>Çalışma günlüğü</summary>
+        <pre id="logs"></pre>
+      </details>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector("#scan-form");
+    const button = document.querySelector("#start");
+    const errorBox = document.querySelector("#error");
+    const results = document.querySelector("#results");
+    let activeJob = false;
+
+    function safeText(value) {
+      return value == null ? "" : String(value);
+    }
+
+    function renderList(id, title, values) {
+      const section = document.createElement("section");
+      section.className = "report-section";
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      section.append(heading);
+      const list = document.createElement("ul");
+      const items = Array.isArray(values) ? values : [];
+      if (!items.length) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "Bulgu yok";
+        list.append(empty);
+      } else {
+        for (const value of items) {
+          const item = document.createElement("li");
+          if (typeof value === "string") {
+            item.textContent = value;
+          } else {
+            const location = value.file ? ` · ${value.file}${value.line ? ":" + value.line : ""}` : "";
+            const snippet = value.snippet ? ` — ${value.snippet}` : "";
+            item.textContent = `${value.severity ? "[" + value.severity.toUpperCase() + "] " : ""}${value.rule || ""}${value.value ? ": " + value.value : ""}${location}${snippet}`;
+          }
+          list.append(item);
+        }
+      }
+      section.append(list);
+      document.querySelector("#report-grid").append(section);
+    }
+
+    function renderJob(job) {
+      if (!job) return;
+      results.classList.add("visible");
+      document.querySelector("#target-label").textContent = job.target || "";
+      const status = document.querySelector("#status");
+      status.textContent = job.status === "running" ? job.stage : job.status === "completed" ? "Tamamlandı" : job.error || "Hata";
+      status.className = "status " + (job.status === "completed" ? "done" : job.status === "failed" ? "failed" : "");
+      button.disabled = job.status === "running";
+      activeJob = job.status === "running";
+      document.querySelector("#logs").textContent = job.logs || "";
+      document.querySelector("#metrics").replaceChildren();
+      document.querySelector("#report-grid").replaceChildren();
+      document.querySelector("#paths").textContent = "";
+      if (job.status === "running" || !job.report) {
+        if (job.error) document.querySelector("#paths").textContent = job.error;
+        return;
+      }
+      const summary = job.report.summary || {};
+      const download = job.download_summary || {};
+      const metrics = [
+        [download.saved_files || 0, "Kaydedilen dosya"],
+        [summary.secrets_found || 0, "Olası secret"],
+        [summary.unique_endpoints || 0, "Endpoint"],
+        [summary.sinks || 0, "JS / DOM sink"],
+      ];
+      for (const [value, label] of metrics) {
+        const card = document.createElement("div");
+        card.className = "metric";
+        const number = document.createElement("strong");
+        number.textContent = safeText(value);
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        card.append(number, caption);
+        document.querySelector("#metrics").append(card);
+      }
+      renderList("endpoints", "Endpoints", job.report.endpoints);
+      renderList("secrets", "Olası secret’lar (maskeli)", job.report.secrets);
+      renderList("sinks", "İstemci tarafı sink’ler", job.report.sinks);
+      renderList("urls", "URL’ler", job.report.urls);
+      const paths = job.paths || {};
+      document.querySelector("#paths").textContent = paths.analysis
+        ? `Rapor: ${paths.analysis} · İndirilen dosyalar: ${paths.download}`
+        : "";
+    }
+
+    async function refresh() {
+      try {
+        const response = await fetch("/api/status", {cache: "no-store"});
+        const data = await response.json();
+        if (data.job) renderJob(data.job);
+      } catch (_) {
+        // The local server may have been stopped.
+      }
+      if (activeJob) window.setTimeout(refresh, 1200);
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorBox.textContent = "";
+      button.disabled = true;
+      const data = new FormData(form);
+      try {
+        const response = await fetch("/api/scan", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            url: data.get("url"),
+            authorized: data.has("authorized"),
+            deep: data.has("deep"),
+            sourcemaps: data.has("sourcemaps"),
+            inline: data.has("inline"),
+            comments: data.has("comments")
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "İstek başarısız.");
+        activeJob = true;
+        results.classList.add("visible");
+        document.querySelector("#target-label").textContent = data.get("url");
+        document.querySelector("#status").textContent = "Tarama başlatıldı";
+        refresh();
+      } catch (error) {
+        button.disabled = false;
+        errorBox.textContent = error.message;
+      }
+    });
+
+    refresh();
+  </script>
+</body>
+</html>
