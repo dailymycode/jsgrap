@@ -47,8 +47,8 @@
     h2 { font-size: 17px; margin: 0; letter-spacing: -.02em; }
     .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     label { display: block; font-size: 12px; font-weight: 700; color: #c6d2e5; margin-bottom: 8px; }
-    input[type="url"] { width: 100%; padding: 14px 15px; border-radius: 11px; border: 1px solid #33435f; background: #0b1220; color: var(--text); font: inherit; outline: none; }
-    input[type="url"]:focus { border-color: var(--mint); box-shadow: 0 0 0 3px #65e2d51c; }
+    input[name="url"] { width: 100%; padding: 14px 15px; border-radius: 11px; border: 1px solid #33435f; background: #0b1220; color: var(--text); font: inherit; outline: none; }
+    input[name="url"]:focus { border-color: var(--mint); box-shadow: 0 0 0 3px #65e2d51c; }
     .options { display: flex; flex-wrap: wrap; gap: 10px; margin: 17px 0; }
     .option { display: flex; align-items: center; gap: 8px; padding: 8px 11px; color: #b8c5d8; background: #0c1422; border: 1px solid #283751; border-radius: 9px; font-size: 12px; cursor: pointer; }
     .option input { accent-color: var(--mint); }
@@ -116,7 +116,8 @@
       </div>
       <form id="scan-form">
         <label for="target">Target URL</label>
-        <input id="target" name="url" type="url" placeholder="https://your-authorized-site.example" required autocomplete="url">
+        <input id="target" name="url" type="text" inputmode="url" placeholder="www.your-authorized-site.example" required maxlength="2048" autocomplete="url" autocapitalize="off" spellcheck="false">
+        <p class="sub">Enter a domain directly; HTTPS is added automatically when no scheme is provided.</p>
         <div class="options">
           <label class="option"><input type="checkbox" name="deep"> Discover JS chunks</label>
           <label class="option"><input type="checkbox" name="sourcemaps"> Download source maps</label>
