@@ -521,39 +521,39 @@ def print_summary(report: Dict[str, object], output_dir: Optional[Path] = None) 
     clouds = report["cloud_refs"]
     endpoints = report["endpoints"]
 
-    print("\n--- ANALİZ ÖZETİ ---")
-    print(f"Taranan dosya     : {s['files_scanned']}")
-    print(f"Olası secret/key  : {s['secrets_found']}")
-    print(f"Cloud referansı   : {s['cloud_refs']}")
-    print(f"Benzersiz endpoint: {s['unique_endpoints']}")
-    print(f"Benzersiz URL     : {s['unique_urls']}")
-    print(f"Benzersiz host    : {s['unique_hosts']}")
-    print(f"E-posta           : {s['emails']}")
+    print("\n--- ANALYSIS SUMMARY ---")
+    print(f"Files scanned     : {s['files_scanned']}")
+    print(f"Possible secrets  : {s['secrets_found']}")
+    print(f"Cloud references  : {s['cloud_refs']}")
+    print(f"Unique endpoints : {s['unique_endpoints']}")
+    print(f"Unique URLs       : {s['unique_urls']}")
+    print(f"Unique hosts      : {s['unique_hosts']}")
+    print(f"Emails            : {s['emails']}")
     if s["sinks"]:
-        print(f"DOM/JS sink       : {s['sinks']}")
+        print(f"DOM/JS sinks      : {s['sinks']}")
     if s["comments"]:
-        print(f"İlginç yorum      : {s['comments']}")
+        print(f"Interesting comments: {s['comments']}")
 
     if secrets:
-        print("\n[!] Tespit edilen olası secret/key bulguları (ilk 20):")
+        print("\n[!] Possible secret/key findings (first 20):")
         for item in secrets[:20]:
             tag = item["severity"].upper()
             print(f"  [{tag}] {item['rule']} -> {item['value']} ({item['file']}:{item['line']})")
 
     if clouds:
-        print("\n[*] Cloud / storage referansları (ilk 15):")
+        print("\n[*] Cloud / storage references (first 15):")
         for ref in clouds[:15]:
             print(f"  - {ref}")
 
     if endpoints:
-        print("\n[*] Keşfedilen endpoint'ler (ilk 25):")
+        print("\n[*] Discovered endpoints (first 25):")
         for ep in endpoints[:25]:
             print(f"  - {ep}")
 
     if output_dir:
-        print(f"\n[+] Detaylı rapor : {(output_dir / 'analysis.json').resolve()}")
-        print(f"[+] Endpoint list : {(output_dir / 'endpoints.txt').resolve()}")
-        print(f"[+] URL listesi   : {(output_dir / 'urls_found.txt').resolve()}")
+        print(f"\n[+] Detailed report : {(output_dir / 'analysis.json').resolve()}")
+        print(f"[+] Endpoint list  : {(output_dir / 'endpoints.txt').resolve()}")
+        print(f"[+] URL list       : {(output_dir / 'urls_found.txt').resolve()}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -582,7 +582,7 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     target_paths = [Path(p) for p in args.paths]
     missing = [str(p) for p in target_paths if not p.exists()]
     if missing:
-        print(f"[!] Bulunamayan yol(lar): {', '.join(missing)}", file=sys.stderr)
+        print(f"[!] Path(s) not found: {', '.join(missing)}", file=sys.stderr)
         return 1
 
     if args.output:

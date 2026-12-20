@@ -314,7 +314,7 @@ class HttpClient:
                     raw_headers = {k.lower(): v for k, v in resp.headers.items()}
                     body = resp.read(self.max_bytes + 1)
                     if len(body) > self.max_bytes:
-                        return status, raw_headers, b"", f"Dosya boyut limiti aşıldı (>{self.max_bytes} byte)"
+                        return status, raw_headers, b"", f"File size limit exceeded (>{self.max_bytes} bytes)"
                     body = decompress_body(body, raw_headers.get("content-encoding", ""))
                     return status, raw_headers, body, None
             except urllib.error.HTTPError as exc:
@@ -326,7 +326,7 @@ class HttpClient:
             except urllib.error.URLError as exc:
                 last_status = None
                 last_headers = {}
-                last_error = f"Bağlantı hatası: {exc.reason}"
+                last_error = f"Connection error: {exc.reason}"
                 if attempt >= self.retries:
                     break
             except Exception as exc:
@@ -352,7 +352,7 @@ class JSGrabber:
         }
         for raw_header in args.header:
             if ":" not in raw_header:
-                raise ValueError(f"Geçersiz header formatı (Anahtar: Değer olmalı): {raw_header}")
+                raise ValueError(f"Invalid header format (expected Name: Value): {raw_header}")
             k, v = raw_header.split(":", 1)
             headers[k.strip()] = v.strip()
         if args.cookie:
@@ -441,10 +441,10 @@ class JSGrabber:
                 continue
             visited_pages.add(page_url)
 
-            print(f"[*] Sayfa taranıyor: {page_url}")
+            print(f"[*] Scanning page: {page_url}")
             status, headers, body, err = self.client.fetch(page_url)
             if err or status is None or status >= 400:
-                print(f"[!] Sayfa alınamadı ({page_url}): {err or f'HTTP {status}'}")
+                print(f"[!] Could not fetch page ({page_url}): {err or f'HTTP {status}'}")
                 continue
 
             content_type = headers.get("content-type", "")
@@ -559,7 +559,7 @@ class JSGrabber:
         out_dir.mkdir(parents=True, exist_ok=True)
         js_sources, root_hosts = self.discover(start_urls, out_dir)
 
-        print(f"[+] Toplam {len(js_sources)} benzersiz JS URL'si keşfedildi.")
+        print(f"[+] Discovered {len(js_sources)} unique JavaScript URLs.")
 
         if self.args.dry_run:
             for url in sorted(js_sources):
@@ -567,7 +567,7 @@ class JSGrabber:
                 print(f"  {tag} {url}")
             urls_file = out_dir / "urls.txt"
             urls_file.write_text("\n".join(sorted(js_sources)) + ("\n" if js_sources else ""), encoding="utf-8")
-            print(f"[+] Liste kaydedildi: {urls_file}")
+            print(f"[+] URL list saved: {urls_file}")
             return 0
 
         downloaded_urls: Set[str] = set()
@@ -592,9 +592,9 @@ class JSGrabber:
                     downloaded_urls.add(url)
                     rec, text, sm_url = fut.result()
                     if rec.error:
-                        print(f"  [!] HATA {url} -> {rec.error}")
+                        print(f"  [!] ERROR {url} -> {rec.error}")
                     elif rec.duplicate_of:
-                        print(f"  [=] KOPYA {url} -> {rec.duplicate_of}")
+                        print(f"  [=] DUPLICATE {url} -> {rec.duplicate_of}")
                     else:
                         tag = "[3P]" if rec.third_party else "[1P]"
                         print(f"  [+] {tag} ({rec.size_bytes} B) {url}")
@@ -612,11 +612,11 @@ class JSGrabber:
 
             if next_discovered and deep_round < max_deep_rounds:
                 deep_round += 1
-                print(f"[*] Derin tarama ile {len(next_discovered)} ek JS URL'si bulundu, indiriliyor...")
+                print(f"[*] Deep scan found {len(next_discovered)} additional JavaScript URLs; downloading...")
                 pending.update(next_discovered)
 
         if self.args.sourcemaps and pending_sourcemaps:
-            print(f"[*] {len(pending_sourcemaps)} source map (.js.map) indiriliyor...")
+            print(f"[*] Downloading {len(pending_sourcemaps)} source maps (.js.map)...")
             with concurrent.futures.ThreadPoolExecutor(max_workers=self.args.threads) as pool:
                 future_map = {
                     pool.submit(self.download_asset, sm_url, src, out_dir, root_hosts, "sourcemap"): sm_url
@@ -626,7 +626,7 @@ class JSGrabber:
                     sm_url = future_map[fut]
                     rec, _, _ = fut.result()
                     if rec.error:
-                        print(f"  [!] MAP HATA {sm_url} -> {rec.error}")
+                        print(f"  [!] SOURCE MAP ERROR {sm_url} -> {rec.error}")
                     else:
                         print(f"  [+] MAP ({rec.size_bytes} B) {sm_url}")
 
@@ -659,14 +659,14 @@ class JSGrabber:
         manifest_path = out_dir / "manifest.json"
         manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
 
-        print("\n--- ÖZET ---")
-        print(f"Kaydedilen dosya : {saved_count}")
-        print(f"Source map       : {map_count}")
-        print(f"Kopya (atlanan)  : {dup_count}")
-        print(f"Hata             : {error_count}")
-        print(f"Toplam boyut     : {total_bytes / 1024:.1f} KB")
-        print(f"Çıktı klasörü    : {out_dir.resolve()}")
-        print(f"Rapor            : {manifest_path.resolve()}")
+        print("\n--- SUMMARY ---")
+        print(f"Files saved      : {saved_count}")
+        print(f"Source maps      : {map_count}")
+        print(f"Duplicates skipped: {dup_count}")
+        print(f"Errors           : {error_count}")
+        print(f"Total size       : {total_bytes / 1024:.1f} KB")
+        print(f"Output directory : {out_dir.resolve()}")
+        print(f"Manifest         : {manifest_path.resolve()}")
         return 0
 
 
@@ -684,7 +684,7 @@ def load_targets(args: argparse.Namespace) -> List[str]:
     if args.file:
         path = Path(args.file)
         if not path.is_file():
-            raise FileNotFoundError(f"Hedef dosyası bulunamadı: {path}")
+            raise FileNotFoundError(f"Target file not found: {path}")
         for line in path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if line and not line.startswith("#"):
@@ -740,12 +740,12 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
     try:
         targets = load_targets(args)
     except Exception as exc:
-        print(f"[!] Hata: {exc}", file=sys.stderr)
+        print(f"[!] Error: {exc}", file=sys.stderr)
         return 1
 
     if not targets:
         parser.print_help()
-        print("\n[!] En az bir hedef (-u veya -f) belirtmelisiniz.", file=sys.stderr)
+        print("\n[!] Specify at least one target with -u or -f.", file=sys.stderr)
         return 1
 
     if args.output:
@@ -758,10 +758,10 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
         grabber = JSGrabber(args)
         return grabber.run(targets, out_dir)
     except KeyboardInterrupt:
-        print("\n[!] İşlem kullanıcı tarafından durduruldu.", file=sys.stderr)
+        print("\n[!] Operation interrupted by user.", file=sys.stderr)
         return 130
     except Exception as exc:
-        print(f"[!] Beklenmeyen hata: {exc}", file=sys.stderr)
+        print(f"[!] Unexpected error: {exc}", file=sys.stderr)
         return 1
 
 

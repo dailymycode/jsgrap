@@ -9,6 +9,7 @@ import sys
 import threading
 import uuid
 import webbrowser
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -84,6 +85,18 @@ def _short_report(report: Dict[str, Any]) -> Dict[str, Any]:
         "sinks": sinks,
         "emails": report.get("emails", [])[:20],
     }
+
+
+def _create_bundle(run_dir: Path, download_dir: Path, analysis_dir: Path) -> Path:
+    bundle_path = run_dir / "jsgrap-results.zip"
+    with zipfile.ZipFile(bundle_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for folder in (download_dir, analysis_dir):
+            if not folder.is_dir():
+                continue
+            for path in sorted(folder.rglob("*")):
+                if path.is_file():
+                    archive.write(path, path.relative_to(run_dir))
+    return bundle_path
 
 
 def _run_scan(job_id: str, target: str, options: Dict[str, bool]) -> None:
@@ -168,6 +181,7 @@ def _run_scan(job_id: str, target: str, options: Dict[str, bool]) -> None:
 
         report_path = analysis_dir / "analysis.json"
         report = json.loads(report_path.read_text(encoding="utf-8"))
+        bundle_path = _create_bundle(run_dir, download_dir, analysis_dir)
         _update_job(
             job_id,
             status="completed",
@@ -177,6 +191,7 @@ def _run_scan(job_id: str, target: str, options: Dict[str, bool]) -> None:
                 "download": str(download_dir),
                 "manifest": str(manifest_path),
                 "analysis": str(report_path),
+                "bundle": str(bundle_path),
             },
             logs="\n".join(logs)[-10000:],
         )
@@ -222,9 +237,62 @@ class LocalHandler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         return origin is None or origin == f"http://{HOST}:{PORT}"
 
+    def _serve_download(self, path: str) -> None:
+        parts = path.strip("/").split("/")
+        if (
+            len(parts) != 4
+            or parts[:2] != ["api", "download"]
+            or len(parts[2]) != 32
+            or any(char not in "0123456789abcdef" for char in parts[2])
+            or parts[3] not in ("bundle", "analysis", "manifest")
+        ):
+            self._send_json(404, {"error": "Download not found."})
+            return
+
+        with JOB_LOCK:
+            job = dict(CURRENT_JOB) if CURRENT_JOB else None
+        if not job or job.get("id") != parts[2] or job.get("status") != "completed":
+            self._send_json(404, {"error": "Download not found."})
+            return
+
+        filenames = {
+            "bundle": ("bundle", "jsgrap-results.zip", "application/zip"),
+            "analysis": ("analysis", "analysis.json", "application/json"),
+            "manifest": ("manifest", "manifest.json", "application/json"),
+        }
+        key, filename, content_type = filenames[parts[3]]
+        file_path = Path(job.get("paths", {}).get(key, ""))
+        run_root = (RUNS_DIR / parts[2]).resolve()
+        try:
+            file_path.resolve().relative_to(run_root)
+        except ValueError:
+            self._send_json(404, {"error": "Download not found."})
+            return
+        if not file_path.is_file():
+            self._send_json(404, {"error": "Download not found."})
+            return
+
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(file_path.stat().st_size))
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        with file_path.open("rb") as stream:
+            while True:
+                chunk = stream.read(64 * 1024)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+
     def do_GET(self) -> None:
         if not self._is_local_request():
             self._send_json(403, {"error": "Local access only."})
+            return
+        path = urlsplit(self.path).path
+        if path.startswith("/api/download/"):
+            self._serve_download(path)
             return
         if self.path == "/logo.svg":
             image = (ROOT / "assets" / "jsgrap-avatar.svg").read_bytes()

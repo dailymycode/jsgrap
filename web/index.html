@@ -77,6 +77,10 @@
     .report-section ul { padding: 0; margin: 0; list-style: none; }
     .report-section li { padding: 7px 0; color: #b6c5dc; border-top: 1px solid #1e2a3e; font-size: 12px; overflow-wrap: anywhere; }
     .empty { color: #74839b !important; }
+    .download-actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 24px; border-top: 1px solid var(--line); }
+    .download-actions[hidden] { display: none; }
+    .download-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 13px; border: 1px solid #34736f; border-radius: 9px; color: var(--mint); background: #102522; text-decoration: none; font-size: 12px; font-weight: 750; }
+    .download-link:hover { border-color: var(--mint); background: #15322e; }
     details { border-top: 1px solid var(--line); padding: 14px 24px; }
     summary { color: var(--muted); cursor: pointer; font-size: 12px; }
     pre { max-height: 250px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #9eb0ca; font-size: 11px; }
@@ -140,9 +144,14 @@
       </div>
       <div id="metrics" class="metrics"></div>
       <div id="report-grid" class="report-grid"></div>
+      <div id="download-actions" class="download-actions" hidden>
+        <a id="download-bundle" class="download-link" href="#">Download all files (.zip)</a>
+        <a id="download-analysis" class="download-link" href="#">Download analysis report</a>
+        <a id="download-manifest" class="download-link" href="#">Download manifest</a>
+      </div>
       <div id="paths" class="paths"></div>
       <details>
-        <summary>Run log (raw tool output)</summary>
+        <summary>Run log</summary>
         <pre id="logs"></pre>
       </details>
     </section>
@@ -201,6 +210,7 @@
       document.querySelector("#metrics").replaceChildren();
       document.querySelector("#report-grid").replaceChildren();
       document.querySelector("#paths").textContent = "";
+      document.querySelector("#download-actions").hidden = true;
       if (job.status === "running" || !job.report) {
         if (job.error) document.querySelector("#paths").textContent = job.error;
         return;
@@ -228,6 +238,13 @@
       renderList("sinks", "Client-side sinks", job.report.sinks);
       renderList("urls", "URLs", job.report.urls);
       const paths = job.paths || {};
+      if (job.id && paths.bundle) {
+        const base = `/api/download/${encodeURIComponent(job.id)}/`;
+        document.querySelector("#download-bundle").href = base + "bundle";
+        document.querySelector("#download-analysis").href = base + "analysis";
+        document.querySelector("#download-manifest").href = base + "manifest";
+        document.querySelector("#download-actions").hidden = false;
+      }
       document.querySelector("#paths").textContent = paths.analysis
         ? `Report: ${paths.analysis} · Downloaded files: ${paths.download}`
         : "";
