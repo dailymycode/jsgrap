@@ -1,5 +1,7 @@
 # jsgrap
 
+![jsgrap logo](assets/jsgrap-avatar.svg)
+
 A fast, concurrent, zero-dependency Python 3 tool for discovering and downloading JavaScript (`.js`, `.mjs`, `.cjs`) files from websites.
 
 > **Legal notice:** Use this tool only on targets you are authorized to assess, such as your own applications, approved penetration tests, or in-scope bug bounty programs.
